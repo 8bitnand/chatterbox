@@ -107,7 +107,7 @@ class S3Tokenizer(S3TokenizerV2):
         processed_wavs = self._prepare_audio(wavs)
         mels, mel_lens = [], []
         for wav in processed_wavs:
-            wav = wav.to(self.device)
+            wav = wav.to(dtype=torch.float32).to(self.device)
             mel = self.log_mel_spectrogram(wav)  # [B=1, F, T]
             if max_len is not None:
                 mel = mel[..., :max_len * 4]  # num_mel_frames = 4 * num_tokens
@@ -150,7 +150,7 @@ class S3Tokenizer(S3TokenizerV2):
         if not torch.is_tensor(audio):
             audio = torch.from_numpy(audio)
 
-        audio = audio.to(self.device)
+        audio = audio.to(dtype=torch.float32).to(self.device)
         if padding > 0:
             audio = F.pad(audio, (0, padding))
         stft = torch.stft(
